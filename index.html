@@ -205,26 +205,34 @@ body.zen #unzen{display:block}
 #brush{position:fixed;left:0;top:0;z-index:14;pointer-events:none;display:none;border-radius:50%;box-sizing:border-box;will-change:transform}
 #brush.pen,#brush.hl{border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55)}
 #brush.hl{opacity:.8}
+#brush.pen.pc{width:0!important;height:0!important;border:0;box-shadow:none;background:none!important;overflow:visible}
+#brush .dot{position:absolute;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 0 2px rgba(0,0,0,.4)}
+#brush svg{position:absolute;left:-3px;top:-25px;width:28px;height:28px;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
 #brush.erase{border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.45);background:rgba(255,255,255,.16)}
 #brush.erase.down{border-color:var(--acc);background:rgba(217,119,87,.30)}
 body[data-tool=pen] .ov,body[data-tool=hl] .ov,body[data-tool=erase] .ov{cursor:none}
 body[data-tool=pen] .txl,body[data-tool=erase] .txl,body[data-tool=hl][data-to="0"] .txl{pointer-events:none;user-select:none;-webkit-user-select:none}
 body.drawing,body.drawing *{user-select:none!important;-webkit-user-select:none!important}
-#dtabs{display:flex;gap:2px;padding:4px 6px 0;background:var(--bar);border-bottom:1px solid var(--line);overflow-x:auto;flex:none;scrollbar-width:none}
-#dtabs::-webkit-scrollbar{display:none}
+#dtabs{width:196px;flex:none;display:flex;flex-direction:column;gap:2px;padding:6px 5px;background:var(--bar);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
 #dtabs[hidden]{display:none}
-.dt{display:flex;align-items:center;flex:none;min-width:96px;max-width:230px;border:1px solid var(--line);border-bottom:0;border-radius:7px 7px 0 0;color:var(--mut)}
-.dt[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 2px 0 var(--acc)}
-.dt .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:6px 4px 6px 10px;color:inherit;border-radius:0}
-.dt .x{padding:6px 9px;color:var(--mut);border-radius:0 7px 0 0}
-.dt .x:hover{color:var(--ink);background:var(--line)}
-#dtabs .add{flex:none;padding:4px 10px;color:var(--mut)}
+#dtabs .hd{display:flex;align-items:center;justify-content:space-between;padding:0 2px 4px 8px;color:var(--mut);font-size:12px}
+#dtabs .hd button{padding:2px 8px;color:var(--mut)}
+.dt{display:flex;align-items:center;flex:none;border-radius:6px;color:var(--mut);border-left:3px solid transparent}
+.dt:hover{background:var(--line)}
+.dt[aria-selected=true]{background:var(--bg);color:var(--ink);border-left-color:var(--acc)}
+.dt .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:8px 4px 8px 8px;color:inherit;border-radius:0}
+.dt .x{padding:8px 9px;color:var(--mut);border-radius:0 6px 6px 0;opacity:.7}
+.dt .x:hover{color:var(--ink);opacity:1}
+#dtabs .add{text-align:left;padding:8px 11px;color:var(--mut);margin-top:2px}
+#tabsb .bd{position:absolute;right:1px;top:1px;min-width:14px;height:14px;border-radius:7px;background:var(--acc);color:var(--on);font:600 10px/14px system-ui;text-align:center}
+#tabsb{position:relative}
+@media (max-width:700px){#dtabs{width:150px}}
 body.zen #dtabs{display:none}
 </style>
 </head>
 <body data-tool="hand">
 <div id="bar">
- <button class="ib" id="toc" data-i="list" title="Mục lục, trang, dấu trang"></button>
+ <button class="ib" id="toc" data-i="list" title="Mục lục, trang, dấu trang"></button><button class="ib" id="tabsb" data-i="tabs" title="Hiện / ẩn danh sách tab (Ctrl+\)" aria-pressed="true"></button>
  <button class="ib" id="open" data-i="open" title="Mở file (Ctrl+O)" aria-label="Mở file"></button><span id="name"></span>
  <span class="sep"></span>
  <button class="ib" id="undo" data-i="undo" title="Hoàn tác (Ctrl+Z)"></button><button class="ib" id="redo" data-i="redo" title="Làm lại (Ctrl+Y)"></button>
@@ -247,7 +255,6 @@ body.zen #dtabs{display:none}
  <button class="ib" id="saveas" data-i="saveas" title="Lưu bản mới (Ctrl+Shift+S)"></button>
  <button class="ib" id="zen" data-i="zen" title="Chế độ tập trung (F)"></button><button class="ib" id="fs" data-i="full" title="Toàn màn hình"></button>
 </div>
-<div id="dtabs" role="tablist" aria-label="File đang mở" hidden></div>
 <div id="prog" aria-hidden="true"><i></i></div>
 <button id="unzen">Thoát tập trung (Esc)</button>
 <div id="pop" hidden>
@@ -260,7 +267,7 @@ body.zen #dtabs{display:none}
 <div id="ttb" hidden><button class="ib" id="tc" title="Màu chữ"><b>A</b><span id="tcs"></span></button><span class="step"><button id="tdn" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">−</button><input id="tsz" inputmode="numeric" aria-label="Cỡ chữ"><button id="tup" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">+</button></span><button class="ib" id="tdel" data-i="trash" title="Xóa ô chữ"></button></div>
 <div id="tcp" hidden></div>
 <div id="find" role="search" hidden><input id="fq" type="search" placeholder="Tìm (gõ không dấu cũng được)" aria-label="Tìm trong tài liệu"><span id="fc" role="status"></span><button id="fprev" aria-label="Kết quả trước">↑</button><button id="fnext" aria-label="Kết quả sau">↓</button><button id="fx" aria-label="Đóng tìm kiếm">✕</button></div>
-<div id="wrap"><aside id="side" hidden><div id="tabs" role="tablist"><button role="tab" data-p="tocl" aria-selected="true">Mục lục</button><button role="tab" data-p="thl" aria-selected="false">Trang</button><button role="tab" data-p="bml" aria-selected="false">Dấu trang</button></div>
+<div id="wrap"><aside id="dtabs" role="tablist" aria-label="File đang mở" aria-orientation="vertical" hidden></aside><aside id="side" hidden><div id="tabs" role="tablist"><button role="tab" data-p="tocl" aria-selected="true">Mục lục</button><button role="tab" data-p="thl" aria-selected="false">Trang</button><button role="tab" data-p="bml" aria-selected="false">Dấu trang</button></div>
 <div class="pane" id="tocl"></div><div class="pane" id="thl" hidden></div><div class="pane" id="bml" hidden></div></aside>
 <main id="sc" tabindex="0" aria-label="Nội dung tài liệu">
  <div id="doc"></div>
@@ -286,7 +293,7 @@ body.zen #dtabs{display:none}
  <label class="row">Con lăn chuột<select id="c-glide"><option value="soft">Siêu mượt</option><option value="fast">Mượt, phản hồi nhanh</option><option value="off">Theo trình duyệt</option></select></label>
  <div class="row"><span id="dl">Giảm sáng (%)</span><span class="step"><button data-d="-10" aria-label="Bớt giảm sáng">−</button><input id="c-dim" readonly aria-labelledby="dl"><button data-d="10" aria-label="Giảm sáng thêm">+</button></span></div>
  <div class="row" style="margin-top:18px"><b>Phím tắt</b></div>
- <dl><dt>Ctrl+O</dt><dd>Mở file</dd><dt>Ctrl+F</dt><dd>Tìm trong tài liệu</dd><dt>Ctrl+S</dt><dd>Lưu (thêm Shift: lưu bản mới)</dd><dt>Ctrl+Z / Y</dt><dd>Hoàn tác / làm lại</dd><dt>V H P E T</dt><dd>Chọn, tô sáng, vẽ, tẩy, chữ</dd><dt>[ ]</dt><dd>Giảm / tăng cỡ công cụ</dd><dt>+ − 0</dt><dd>Phóng to, thu nhỏ, vừa ngang</dd><dt>← →</dt><dd>Trang trước / sau</dd><dt>↑ ↓ Space</dt><dd>Cuộn nội dung</dd><dt>Ctrl+Tab</dt><dd>Chuyển tab file</dd><dt>B, F</dt><dd>Đánh dấu trang, chế độ tập trung</dd><dt>Ctrl+cuộn</dt><dd>Phóng to tại con trỏ</dd><dt>I, R, ?</dt><dd>Màu trang, xoay, cài đặt</dd></dl>
+ <dl><dt>Ctrl+O</dt><dd>Mở file</dd><dt>Ctrl+F</dt><dd>Tìm trong tài liệu</dd><dt>Ctrl+S</dt><dd>Lưu (thêm Shift: lưu bản mới)</dd><dt>Ctrl+Z / Y</dt><dd>Hoàn tác / làm lại</dd><dt>V H P E T</dt><dd>Chọn, tô sáng, vẽ, tẩy, chữ</dd><dt>[ ]</dt><dd>Giảm / tăng cỡ công cụ</dd><dt>+ − 0</dt><dd>Phóng to, thu nhỏ, vừa ngang</dd><dt>← →</dt><dd>Trang trước / sau</dd><dt>↑ ↓ Space</dt><dd>Cuộn nội dung</dd><dt>Ctrl+Tab</dt><dd>Chuyển tab file</dd><dt>Ctrl+\</dt><dd>Hiện / ẩn danh sách tab</dd><dt>B, F</dt><dd>Đánh dấu trang, chế độ tập trung</dd><dt>Ctrl+cuộn</dt><dd>Phóng to tại con trỏ</dd><dt>I, R, ?</dt><dd>Màu trang, xoay, cài đặt</dd></dl>
 </dialog>
 <script>/**
  * @licstart The following is the entire license notice for the
@@ -515,7 +522,6 @@ async function load(f,hp,ts){
   savePos();posKey='';io.disconnect();Q.clear();pdf=d;pages=[];hist=[];redoStack=[];savedRot=rot=sr;if(ts)rot=ts.rot;doc.textContent='';toc(d);
   if(old&&old!==d)setTimeout(()=>{try{old.destroy()}catch(e){}},600);
   /* mở file: tự căn vừa cả trang */
-  $('#dtabs').hidden=false;
   const vw=sr%180?v.height:v.width,vh=sr%180?v.width:v.height,cw=sc.clientWidth-24,ch=sc.clientHeight-16;
   k=ts?ts.k:Math.max(.3,Math.min(5,ch>80?Math.min(cw/vw,ch/vh):cw/vw));doc.style.setProperty('--k',k);
   $('#zv').value=Math.round(k*100)+'%';
@@ -895,7 +901,7 @@ $('#save').onclick=()=>save();$('#saveas').onclick=()=>save(true);
 addEventListener('beforeunload',e=>{if(T.some(t=>t===tab?dirty:t.dirty)){e.preventDefault();e.returnValue=''}});
 
 /* ---------- Giao diện kiểu Edge ---------- */
-const IC={mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',zen:'<path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"/><circle cx="12" cy="12" r="3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',find:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',gear:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',list:'<path d="M4 6h16M4 12h16M4 18h16"/>',open:'<path d="M3 7h6l2 2h10v10H3z"/>',
+const IC={tabs:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5.5 8h1.5M5.5 11.5h1.5M5.5 15h1.5"/>',mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',zen:'<path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"/><circle cx="12" cy="12" r="3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',find:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',gear:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',list:'<path d="M4 6h16M4 12h16M4 18h16"/>',open:'<path d="M3 7h6l2 2h10v10H3z"/>',
 undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
 hl:'<path d="M9 11l4 4M5 19l4-1 9-9-3-3-9 9z"/><path d="M4 21h8"/>',
 pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
@@ -1094,7 +1100,15 @@ function setZen(on=!document.body.classList.contains('zen')){document.body.class
 $('#zen').onclick=()=>setZen(true);$('#unzen').onclick=()=>setZen(false);
 paintMarks();
 /* ---------- Nhiều tab file ---------- */
-var T=[],tab=null,tabBusy=false,tabId=0;
+var T=[],tab=null,tabBusy=false,tabId=0,tabsOff=false;
+try{tabsOff=localStorage.getItem('vtabs')==='0'}catch(e){}
+function setTabs(on){
+ tabsOff=!on;try{localStorage.setItem('vtabs',on?'1':'0')}catch(e){}
+ const o=sc.clientWidth;paintTabs();
+ /* giữ nguyên vị trí đang đọc khi vùng đọc đổi rộng */
+ requestAnimationFrame(()=>{if(pdf&&Math.abs(sc.clientWidth-o)>2&&!(tab&&tab.pinZoom))status()});
+}
+$('#tabsb').onclick=()=>setTabs(tabsOff);
 function snapTab(){
  if(!tab||!pdf)return;
  const a=document.activeElement;if(a&&a.classList&&a.classList.contains('t'))a.blur();
@@ -1132,7 +1146,11 @@ async function closeTab(t){
  tabBusy=true;try{await load(null,null,T[Math.min(i,T.length-1)])}finally{tabBusy=false}
 }
 function paintTabs(){
- const box=$('#dtabs');box.textContent='';box.hidden=!T.length;if(!T.length)return;
+ const box=$('#dtabs');box.textContent='';box.hidden=!T.length||tabsOff;
+ const tb=$('#tabsb');tb.setAttribute('aria-pressed',!tabsOff);tb.hidden=!T.length;tb.classList.toggle('on',!tabsOff);
+ let bd=tb.querySelector('.bd');if(!bd)bd=tb.appendChild(el('span','bd'));bd.textContent=T.length;bd.hidden=T.length<2;
+ if(!T.length||tabsOff)return;
+ const hd=el('div','hd'),hb=el('button','','‹');hd.append(el('span','',T.length+' file'),hb);hb.title='Ẩn danh sách tab';hb.setAttribute('aria-label','Ẩn danh sách tab');hb.onclick=()=>setTabs(false);box.appendChild(hd);
  for(const t of T){
   const on=t===tab,d=el('div','dt'),b=el('button','n',(t.dirty?'● ':'')+(t.name||'PDF')),x=el('button','x','✕');
   d.setAttribute('role','tab');d.setAttribute('aria-selected',on);b.title=t.name;
@@ -1140,9 +1158,10 @@ function paintTabs(){
   d.onauxclick=e=>{if(e.button===1){e.preventDefault();closeTab(t)}};
   d.append(b,x);box.appendChild(d);if(on)setTimeout(()=>d.scrollIntoView({block:'nearest',inline:'nearest'}),0);
  }
- const a=el('button','add','+');a.title='Mở thêm file (Ctrl+O)';a.setAttribute('aria-label','Mở thêm file');a.onclick=openDialog;box.appendChild(a);
+ const a=el('button','add','+ Mở thêm file');a.title='Mở thêm file (Ctrl+O)';a.onclick=openDialog;box.appendChild(a);
 }
 addEventListener('keydown',e=>{
+ if(e.ctrlKey&&e.key==='\\'){e.preventDefault();setTabs(tabsOff);return}
  if(e.ctrlKey&&e.key==='Tab'&&T.length>1){e.preventDefault();const i=T.indexOf(tab);switchTab(T[(i+(e.shiftKey?-1:1)+T.length)%T.length])}
 });
 /* ---------- Con trỏ bút / tẩy hiển thị đúng vùng tác dụng ---------- */
@@ -1151,7 +1170,15 @@ function brushShow(){
  const t=tool,ok=bin&&(t==='pen'||(t==='hl'&&!textOnly)||t==='erase')&&(btype!=='touch'||(t==='erase'&&bdown));
  if(!ok){brush.style.display='none';return}
  const d=Math.max(t==='erase'?10:5,(t==='erase'?sizes.erase*2:sizes[t])*k),bs=brush.style;
- brush.className=t+(bdown?' down':'');bs.display='block';bs.width=bs.height=d+'px';
+ brush.className=t+(bdown?' down':'')+(t==='pen'?' pc':'');bs.display='block';
+ if(t==='pen'){
+  /* hình cây bút: đầu ngòi nằm đúng tại điểm sẽ vẽ */
+  if(!brush.firstChild)brush.innerHTML='<i class="dot"></i><svg viewBox="0 0 28 28"><path d="M3 25l2-8L19 3a2.4 2.4 0 013.4 0l1.6 1.6a2.4 2.4 0 010 3.4L10 22z" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/><path d="M5 17l6 6" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/><path d="M16.5 5.5l6 6" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/></svg>';
+  const dot=brush.firstChild,pth=brush.querySelector('path');dot.style.width=dot.style.height=Math.max(3,d)+'px';dot.style.background=cols.pen;pth.setAttribute('fill',cols.pen);
+  bs.transform=`translate(${bx}px,${by}px)`;bs.background='none';return;
+ }
+ if(brush.firstChild)brush.textContent='';
+ bs.width=bs.height=d+'px';
  bs.transform=`translate(${bx-d/2}px,${by-d/2}px)`;
  bs.background=t==='erase'?'':cols[t];
 }
