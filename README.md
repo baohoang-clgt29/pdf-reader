@@ -1,0 +1,70 @@
+<p align="center">
+  <img src="icon-192.png" width="88" alt="PDF Reader">
+</p>
+
+# PDF Reader
+
+Trình đọc và ghi chú PDF trên Windows, xây dựng bằng Electron. Mở đề bài và giáo trình ở hai tab, tô sáng đoạn cần nhớ rồi lưu một bản có ghi chú. Ứng dụng xử lý tài liệu trên máy của bạn.
+
+**Phiên bản 2.0.0** · Windows 10/11 x64 · [Bản phát hành](https://github.com/baohoang-clgt29/pdf-reader/releases) · [Nhật ký thay đổi](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
+
+## Cài đặt trên Windows
+
+Các tệp cài đặt nằm trong mục [Releases](https://github.com/baohoang-clgt29/pdf-reader/releases) khi tác giả phát hành. Gói mã nguồn ZIP của GitHub dành cho người muốn chạy từ mã nguồn.
+
+| Trường hợp | Cách thực hiện |
+| --- | --- |
+| Cài lần đầu | Chạy `PDFReader-Setup.exe`, đóng ứng dụng sau khi cài, rồi chạy `PDFReader-Update-2.0.exe`. |
+| Đã cài bản Electron 1.x | Lưu ghi chú, đóng mọi cửa sổ PDF Reader và chỉ chạy `PDFReader-Update-2.0.exe`. |
+
+Để mở PDF bằng cách nhấp đúp, nhấp chuột phải vào một tệp PDF, chọn **Open with → Choose another app → PDF Reader (Electron) → Always**. Khi ứng dụng đang chạy, mỗi tài liệu mới sẽ mở trong một tab cùng cửa sổ.
+
+## Sử dụng
+
+- **Đọc tài liệu** — Xem từng trang, cuộn liên tục hoặc xem hai trang cạnh nhau. Tìm tiếng Việt có dấu hoặc không dấu.
+- **Ghi chú** — Chọn văn bản để sao chép hoặc tô sáng. Dùng công cụ chữ để thêm ghi chú và công cụ tẩy để chỉnh sửa.
+- **Quản lý tài liệu** — Ghim tệp thường dùng, đổi giữa tab ngang và dọc, đánh dấu trang và quay lại vị trí đọc.
+- **Tùy chỉnh** — Chọn giao diện theo Windows, màu nhấn, độ sáng và màu trang PDF trong Cài đặt.
+
+Khi lưu lần đầu, ứng dụng gợi ý tên có hậu tố `_ghi-chu.pdf`. Giữ tên mới để bảo toàn bản gốc. Bản 2.0 chưa hỗ trợ lưu thay đổi vào PDF có mật khẩu. Lịch sử tài liệu gần đây lưu đường dẫn tệp trên máy. Dùng nút × ở trang chủ để bỏ một mục khỏi danh sách.
+
+| Phím tắt | Thao tác |
+| --- | --- |
+| Ctrl + O / Ctrl + F | Mở tài liệu / tìm kiếm |
+| Ctrl + S / Ctrl + Shift + S | Lưu / lưu thành bản khác |
+| Ctrl + Tab / Ctrl + Shift + Tab | Tab tiếp theo / tab trước |
+| Ctrl + W / Ctrl + Shift + T | Đóng tab / mở lại tab vừa đóng |
+| H / E / T / V | Tô sáng / tẩy / thêm chữ / chọn chữ |
+| B / F / F1 | Đánh dấu trang / tập trung / trợ giúp |
+
+## Chạy từ mã nguồn
+
+Cài Git và Node.js kèm npm. Mở PowerShell rồi chạy các lệnh sau. Lần chạy đầu cần Internet để tải Electron.
+
+```powershell
+git clone https://github.com/baohoang-clgt29/pdf-reader.git
+Set-Location pdf-reader
+npx.cmd --yes electron@45.7.0 .
+```
+
+Đóng bản đã cài trước khi thử mã nguồn để tránh chuyển yêu cầu mở tệp sang cửa sổ đang chạy. Lệnh trên chạy ứng dụng trực tiếp. Bộ cài và trình cập nhật Windows được đóng gói riêng.
+
+## Cấu trúc mã nguồn
+
+| Tệp | Vai trò |
+| --- | --- |
+| `main.cjs` | Quản lý cửa sổ và hàng đợi mở PDF từ Windows |
+| `preload.cjs` | Cầu nối giữa giao diện và tiến trình chính |
+| `index.html` | Trình đọc, công cụ ghi chú và thư viện PDF nhúng |
+| `desktop.js`, `desktop.css` | Trang chủ, bố cục tab và giao diện Windows |
+| `history.cjs`, `save.cjs` | Danh sách gần đây và ghi tệp PDF |
+
+## Báo lỗi
+
+Tạo [issue](https://github.com/baohoang-clgt29/pdf-reader/issues/new) kèm phiên bản Windows, phiên bản ứng dụng, các bước tái hiện và kết quả mong đợi. Che thông tin cá nhân trước khi gửi ảnh chụp màn hình.
+
+## Giấy phép
+
+Mã do Hoàng Gia Bảo sở hữu được phát hành theo [GNU GPL phiên bản 3](LICENSE) (`GPL-3.0-only`). Các thành phần bên thứ ba như [Electron](https://github.com/electron/electron), [PDF.js](https://github.com/mozilla/pdf.js) và [pdf-lib](https://github.com/Hopding/pdf-lib) có giấy phép riêng. Giữ lại các thông báo bản quyền và giấy phép áp dụng khi phân phối.
+
+Xem thêm [văn bản đầy đủ GNU GPL phiên bản 3](https://www.gnu.org/licenses/gpl-3.0.txt) để biết các điều kiện phân phối mã nguồn và bộ cài Windows.
