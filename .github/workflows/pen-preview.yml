@@ -1,0 +1,43 @@
+name: Pen and type preview
+on:
+  push:
+    branches: [test-pen-t]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Prepare NSIS
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) {
+            choco install nsis -y --no-progress
+          }
+      - name: Build and verify pen, type, erase and editable PDF export
+        shell: pwsh
+        run: |
+          ./build.ps1
+          if (!(Select-String -Quiet -SimpleMatch 'PASS: pen, T, opacity, undo, redo, export, reopen, erase' dist/test.log)) {
+            throw 'Missing ink test result'
+          }
+          $name = 'PDFReader-Pen-T-Preview-x64.exe'
+          Rename-Item dist/PDFReader-Setup-2.0.0.exe $name
+          $hash = (Get-FileHash "dist/$name").Hash.ToLowerInvariant()
+          Write-Host "Preview SHA256 $hash"
+          "$hash  $name" | Set-Content "dist/$name.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v6
+        with:
+          name: PDFReader-Pen-T-Preview-x64
+          path: dist/PDFReader-Pen-T-Preview-x64.exe*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
