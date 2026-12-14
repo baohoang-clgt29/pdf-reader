@@ -1,0 +1,73 @@
+name: Windows installer
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish v2.0.0 after Windows checks pass
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Prepare NSIS
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) {
+            choco install nsis -y --no-progress
+          }
+      - name: Test PDF operations, build and smoke-test installer
+        shell: pwsh
+        run: ./build.ps1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-x64
+          path: |
+            dist/PDFReader-Setup-2.0.0.exe
+            dist/PDFReader-Setup-2.0.0.exe.sha256
+          if-no-files-found: error
+  publish:
+    if: github.repository == 'baohoang-clgt29/pdf-reader' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-x64
+      - name: Verify checksum and publish tested installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          exe=PDFReader-Setup-2.0.0.exe
+          test "$(sha256sum "$exe" | cut -d' ' -f1)" = "$(awk '{print tolower($1)}' "$exe.sha256" | tr -d '\r')"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          cat > notes.md <<'EOF'
+          ## PDF Reader cho Windows x64
+          Tải **PDFReader-Setup-2.0.0.exe** bên dưới và chạy để cài cho tài khoản Windows hiện tại.
+
+          - Đọc PDF ngoại tuyến bằng Electron.
+          - Nhấp chuột phải vào PDF, chọn **Open with → PDF Reader**. Các tài liệu tiếp theo mở trong tab mới ở cùng cửa sổ.
+          - Muốn dùng mặc định, chọn **Always** trong hộp thoại chọn ứng dụng của Windows.
+
+          Bộ cài chưa ký số. Để kiểm tra tệp tải về, chạy lệnh sau trong PowerShell và đối chiếu với tệp .sha256 đính kèm.
+
+              Get-FileHash .\PDFReader-Setup-2.0.0.exe -Algorithm SHA256
+
+          [Bản web](https://baohoang-clgt29.github.io/pdf-reader/) · [Mã nguồn và giấy phép](https://github.com/baohoang-clgt29/pdf-reader/tree/v2.0.0)
+          EOF
+          gh release create v2.0.0 "$exe" "$exe.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'PDF Reader 2.0.0 — Windows x64' --notes-file notes.md
