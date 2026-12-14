@@ -2,6 +2,12 @@
 
 Các phiên bản dưới đây ghi lại quá trình chuyển PDF Reader từ ứng dụng web sang Electron trên Windows. Ngày ghi theo thời điểm tạo bản dựng.
 
+## 2.0.1 — 2026-12-14
+
+- Khôi phục bút viết tay (P) với màu và độ dày riêng. Biểu tượng T dùng để nhập chữ.
+- Tính cả trang chỉ có nét bút khi xuất các trang đã ghi chú.
+- Thêm kiểm thử tự động cho nét bút, hoàn tác, làm lại, xuất, mở lại và tẩy nét trên Windows.
+
 ## 2.0.0 — 2026-12-14
 
 ### Giao diện
