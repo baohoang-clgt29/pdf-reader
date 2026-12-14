@@ -6,24 +6,24 @@
 
 Trình đọc và ghi chú PDF trên Windows, xây dựng bằng Electron. Mở đề bài và giáo trình ở hai tab, tô sáng đoạn cần nhớ rồi lưu một bản có ghi chú. Ứng dụng xử lý tài liệu trên máy của bạn.
 
-**Phiên bản 2.0.0** · Windows 10/11 x64 · [Bản phát hành](https://github.com/baohoang-clgt29/pdf-reader/releases) · [Nhật ký thay đổi](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
+**Phiên bản 2.0.1** · Windows 10/11 x64 · [Bản phát hành](https://github.com/baohoang-clgt29/pdf-reader/releases) · [Nhật ký thay đổi](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
 ## Cài đặt trên Windows
 
 [**Tải PDF Reader cho Windows x64**](https://github.com/baohoang-clgt29/pdf-reader/releases/latest) · [Dùng thử trên web](https://baohoang-clgt29.github.io/pdf-reader/)
 
-1. Trong **Assets**, tải tệp `PDFReader-Setup-2.0.0.exe`. Nếu chưa có bản phát hành, dùng bản web hoặc chạy mã nguồn theo hướng dẫn bên dưới.
+1. Trong **Assets**, tải tệp `PDFReader-Setup-2.0.1.exe`.
 2. Lưu các ghi chú và đóng bản PDF Reader cũ. Chạy bộ cài một lần để cài mới hoặc nâng cấp bản Electron.
 3. Mở PDF Reader từ Start hoặc Desktop. Để gỡ, vào **Settings → Apps → Installed apps → PDF Reader**.
 
-Bộ cài chưa được ký số. Có thể đối chiếu kết quả `Get-FileHash .\PDFReader-Setup-2.0.0.exe` với tệp `.sha256` trong cùng bản phát hành.
+Bộ cài chưa được ký số. Có thể đối chiếu kết quả `Get-FileHash .\PDFReader-Setup-2.0.1.exe` với tệp `.sha256` trong cùng bản phát hành.
 
 Để mở PDF bằng cách nhấp đúp, nhấp chuột phải vào một tệp PDF, chọn **Open with → Choose another app → PDF Reader (Electron) → Always**. Khi ứng dụng đang chạy, mỗi tài liệu mới sẽ mở trong một tab cùng cửa sổ.
 
 ## Sử dụng
 
 - **Đọc tài liệu** — Xem từng trang, cuộn liên tục hoặc xem hai trang cạnh nhau. Tìm tiếng Việt có dấu hoặc không dấu.
-- **Ghi chú** — Chọn văn bản để sao chép hoặc tô sáng. Dùng công cụ chữ để thêm ghi chú và công cụ tẩy để chỉnh sửa.
+- **Ghi chú** — Chọn văn bản để sao chép hoặc tô sáng. Nhấn **P** để viết tay, mở mũi tên cạnh bút để chọn màu và độ dày. Nhấn **T** để gõ chữ hoặc **E** để tẩy nét.
 - **Quản lý tài liệu** — Ghim tệp thường dùng, đổi giữa tab ngang và dọc, đánh dấu trang và quay lại vị trí đọc.
 - **Tùy chỉnh** — Chọn giao diện theo Windows, màu nhấn, độ sáng và màu trang PDF trong Cài đặt.
 
@@ -35,7 +35,7 @@ Khi lưu lần đầu, ứng dụng gợi ý tên có hậu tố `_ghi-chu.pdf`.
 | Ctrl + S / Ctrl + Shift + S | Lưu / lưu thành bản khác |
 | Ctrl + Tab / Ctrl + Shift + Tab | Tab tiếp theo / tab trước |
 | Ctrl + W / Ctrl + Shift + T | Đóng tab / mở lại tab vừa đóng |
-| H / E / T / V | Tô sáng / tẩy / thêm chữ / chọn chữ |
+| P / H / E / T / V | Viết tay / tô sáng / tẩy / thêm chữ / chọn chữ |
 | B / F / F1 | Đánh dấu trang / tập trung / trợ giúp |
 
 ## Chạy từ mã nguồn
