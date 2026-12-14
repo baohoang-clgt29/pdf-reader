@@ -19,7 +19,7 @@ Các phiên bản dưới đây ghi lại quá trình chuyển PDF Reader từ �
 
 ### Cập nhật
 
-- Bản cập nhật 2.0 cần bản Electron đã cài. Khi cài mới, chạy bộ cài gốc rồi cập nhật trực tiếp lên 2.0.
+- Bộ cài Windows x64 dùng chung cho cài mới và nâng cấp. Thêm lối tắt Start, trình gỡ cài đặt và kiểm tra tự động bằng GitHub Actions.
 
 ## 1.2.0 — 2026-12-14
 

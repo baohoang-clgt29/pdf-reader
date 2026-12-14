@@ -10,12 +10,13 @@ Trình đọc và ghi chú PDF trên Windows, xây dựng bằng Electron. Mở 
 
 ## Cài đặt trên Windows
 
-Các tệp cài đặt nằm trong mục [Releases](https://github.com/baohoang-clgt29/pdf-reader/releases) khi tác giả phát hành. Gói mã nguồn ZIP của GitHub dành cho người muốn chạy từ mã nguồn.
+[**Tải PDF Reader cho Windows x64**](https://github.com/baohoang-clgt29/pdf-reader/releases/latest) · [Dùng thử trên web](https://baohoang-clgt29.github.io/pdf-reader/)
 
-| Trường hợp | Cách thực hiện |
-| --- | --- |
-| Cài lần đầu | Chạy `PDFReader-Setup.exe`, đóng ứng dụng sau khi cài, rồi chạy `PDFReader-Update-2.0.exe`. |
-| Đã cài bản Electron 1.x | Lưu ghi chú, đóng mọi cửa sổ PDF Reader và chỉ chạy `PDFReader-Update-2.0.exe`. |
+1. Trong **Assets**, tải tệp `PDFReader-Setup-2.0.0.exe`. Nếu chưa có bản phát hành, dùng bản web hoặc chạy mã nguồn theo hướng dẫn bên dưới.
+2. Lưu các ghi chú và đóng bản PDF Reader cũ. Chạy bộ cài một lần để cài mới hoặc nâng cấp bản Electron.
+3. Mở PDF Reader từ Start hoặc Desktop. Để gỡ, vào **Settings → Apps → Installed apps → PDF Reader**.
+
+Bộ cài chưa được ký số. Có thể đối chiếu kết quả `Get-FileHash .\PDFReader-Setup-2.0.0.exe` với tệp `.sha256` trong cùng bản phát hành.
 
 Để mở PDF bằng cách nhấp đúp, nhấp chuột phải vào một tệp PDF, chọn **Open with → Choose another app → PDF Reader (Electron) → Always**. Khi ứng dụng đang chạy, mỗi tài liệu mới sẽ mở trong một tab cùng cửa sổ.
 
@@ -48,6 +49,17 @@ npx.cmd --yes electron@45.7.0 .
 ```
 
 Đóng bản đã cài trước khi thử mã nguồn để tránh chuyển yêu cầu mở tệp sang cửa sổ đang chạy. Lệnh trên chạy ứng dụng trực tiếp. Bộ cài và trình cập nhật Windows được đóng gói riêng.
+
+## Kiểm tra và đóng gói
+
+Trên Windows x64 có Node.js 22, PowerShell 7 và NSIS 3, chạy từ thư mục gốc của dự án.
+
+```powershell
+node verify.cjs
+pwsh -File .\build.ps1
+```
+
+Dùng thư mục làm việc sạch hoặc di chuyển `dist/runtime` cũ trước khi build lại. Script kiểm tra mã, tải Electron từ GitHub, kiểm tra SHA-256 và tạo bộ cài kèm mã kiểm tra trong `dist/`. GitHub Actions còn thử cài trên máy Windows sạch, đối chiếu tệp, kiểm tra đăng ký Open with và thực hiện vòng mở, xuất, đọc lại PDF.
 
 ## Cấu trúc mã nguồn
 
