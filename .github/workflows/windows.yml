@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish v2.0.0 after Windows checks pass
+        description: Publish v2.0.1 after Windows checks pass
         type: boolean
         default: false
 permissions:
@@ -35,12 +35,33 @@ jobs:
         with:
           name: windows-x64
           path: |
-            dist/PDFReader-Setup-2.0.0.exe
-            dist/PDFReader-Setup-2.0.0.exe.sha256
+            dist/PDFReader-Setup-2.0.1.exe
+            dist/PDFReader-Setup-2.0.1.exe.sha256
           if-no-files-found: error
+  scan:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-x64
+      - name: Scan installer and extracted application
+        run: |
+          exe=PDFReader-Setup-2.0.1.exe
+          test "$(sha256sum "$exe" | cut -d' ' -f1)" = "$(awk '{print tolower($1)}' "$exe.sha256" | tr -d '\r')"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam 7zip
+          sudo systemctl stop clamav-freshclam || true
+          sudo sed -i '/^NotifyClamd /d' /etc/clamav/freshclam.conf
+          sudo freshclam --stdout
+          clamscan --version
+          7z x "$exe" -oextracted > /dev/null
+          test -s extracted/PDFReader.exe
+          clamscan --recursive --infected --max-filesize=512M --max-scansize=2048M --fail-if-cvd-older-than=7 "$exe" extracted
   publish:
     if: github.repository == 'baohoang-clgt29/pdf-reader' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
-    needs: build
+    needs: scan
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -53,21 +74,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          exe=PDFReader-Setup-2.0.0.exe
+          exe=PDFReader-Setup-2.0.1.exe
           test "$(sha256sum "$exe" | cut -d' ' -f1)" = "$(awk '{print tolower($1)}' "$exe.sha256" | tr -d '\r')"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           cat > notes.md <<'EOF'
           ## PDF Reader cho Windows x64
-          Tải **PDFReader-Setup-2.0.0.exe** bên dưới và chạy để cài cho tài khoản Windows hiện tại.
+          Tải **PDFReader-Setup-2.0.1.exe** bên dưới và chạy để cài cho tài khoản Windows hiện tại.
 
-          - Đọc PDF ngoại tuyến bằng Electron.
+          - Nhấn **P** để viết tay. Dùng mũi tên cạnh bút để chỉnh màu và độ dày.
+          - Nhấn **T** để gõ chữ, **E** để tẩy nét và **H** để tô sáng.
+          - Trang chỉ có nét bút cũng được chọn khi xuất các trang có ghi chú.
+          - Khi nâng cấp, hãy lưu tài liệu và đóng PDF Reader trước khi chạy bộ cài.
           - Nhấp chuột phải vào PDF, chọn **Open with → PDF Reader**. Các tài liệu tiếp theo mở trong tab mới ở cùng cửa sổ.
           - Muốn dùng mặc định, chọn **Always** trong hộp thoại chọn ứng dụng của Windows.
 
           Bộ cài chưa ký số. Để kiểm tra tệp tải về, chạy lệnh sau trong PowerShell và đối chiếu với tệp .sha256 đính kèm.
 
-              Get-FileHash .\PDFReader-Setup-2.0.0.exe -Algorithm SHA256
+              Get-FileHash .\PDFReader-Setup-2.0.1.exe -Algorithm SHA256
 
-          [Bản web](https://baohoang-clgt29.github.io/pdf-reader/) · [Mã nguồn và giấy phép](https://github.com/baohoang-clgt29/pdf-reader/tree/v2.0.0)
+          [Bản web](https://baohoang-clgt29.github.io/pdf-reader/) · [Mã nguồn và giấy phép](https://github.com/baohoang-clgt29/pdf-reader/tree/v2.0.1)
           EOF
-          gh release create v2.0.0 "$exe" "$exe.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'PDF Reader 2.0.0 — Windows x64' --notes-file notes.md
+          gh release create v2.0.1 "$exe" "$exe.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'PDF Reader 2.0.1 — Windows x64' --notes-file notes.md
